@@ -4,12 +4,10 @@ import secrets
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
+    IS_VERCEL = os.environ.get("VERCEL") == "1" or bool(os.environ.get("VERCEL_ENV"))
     SECRET_KEY = os.environ.get("TRADESIM_SECRET_KEY") or secrets.token_hex(32)
-    DB_PATH = os.environ.get("TRADESIM_DB_PATH") or os.path.join(BASE_DIR, "trade_sim.db")
-    BACKUP_DIR = os.environ.get("TRADESIM_BACKUP_DIR") or os.path.join(BASE_DIR, "backups")
-    HOST = os.environ.get("TRADESIM_HOST", "127.0.0.1")
-    PORT = int(os.environ.get("TRADESIM_PORT", "5001"))
-    DEBUG = os.environ.get("TRADESIM_DEBUG", "false").lower() == "true"
+    DB_PATH = os.environ.get("TRADESIM_DB_PATH") or ("/tmp/trade_sim.db" if IS_VERCEL else os.path.join(BASE_DIR, "trade_sim.db"))
+    BACKUP_DIR = os.environ.get("TRADESIM_BACKUP_DIR") or ("/tmp/backups" if IS_VERCEL else os.path.join(BASE_DIR, "backups"))
 
     # Market Data Engine settings
     PRICE_CACHE_TTL_SECONDS = int(os.environ.get("TRADESIM_PRICE_TTL", "60"))
